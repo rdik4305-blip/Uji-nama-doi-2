@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Kompatibilitas Cinta - Prank Seru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            min-height: 100vh;
+        }
+        .heart-beat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .result-shimmer {
+            background: linear-gradient(90deg, #ec4899, #f43f5e, #ec4899);
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full glass-card rounded-3xl shadow-2xl p-8 text-center">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="text-5xl mb-2 heart-beat inline-block">❤️</div>
+            <h1 class="text-2xl font-800 text-pink-600 font-bold uppercase tracking-wider">Tes Kompatibilitas</h1>
+            <p class="text-gray-500 text-sm mt-2 italic">Cek kecocokan namamu dengan si doi!</p>
+        </div>
+
+        <!-- Input Section -->
+        <div id="input-area" class="space-y-4">
+            <div class="text-left">
+                <label class="block text-sm font-semibold text-gray-600 mb-1 ml-1">Nama Kamu</label>
+                <input type="text" id="name1" placeholder="Masukkan nama kamu..." 
+                    class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+            </div>
+            <div class="text-left">
+                <label class="block text-sm font-semibold text-gray-600 mb-1 ml-1">Nama Si Doi</label>
+                <input type="text" id="name2" placeholder="Masukkan nama pasangan..." 
+                    class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+            </div>
+            <button onclick="calculateLove()" 
+                class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all mt-4">
+                HITUNG SEKARANG
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden py-10">
+            <div class="flex flex-col items-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-pink-600"></div>
+                <p class="mt-4 text-pink-600 font-medium animate-pulse">Menganalisis getaran cinta...</p>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-area" class="hidden py-6 animate-fade-in">
+            <div class="relative inline-block mb-4">
+                <svg class="w-32 h-32 transform -rotate-90">
+                    <circle cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" class="text-pink-100"></circle>
+                    <circle id="progress-circle" cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" 
+                        stroke-dasharray="364.4" stroke-dashoffset="364.4" class="text-pink-500 transition-all duration-1000 ease-out"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="percent-display" class="text-3xl font-bold text-pink-600">0%</span>
+                </div>
+            </div>
+            
+            <h2 id="love-status" class="text-xl font-bold result-shimmer mb-2">Sempurna!</h2>
+            <p id="love-message" class="text-gray-600 text-sm mb-6 px-4"></p>
+
+            <button onclick="resetTest()" 
+                class="text-pink-500 font-semibold hover:underline text-sm uppercase tracking-widest">
+                Coba Nama Lain
+            </button>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="mt-10 pt-6 border-t border-gray-100">
+            <p class="text-[10px] text-gray-400 leading-tight">
+                * Ini adalah aplikasi lelucon (prank). Hasil yang ditampilkan hanyalah simulasi untuk tujuan hiburan. Jangan menganggap hasil ini terlalu serius.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function calculateLove() {
+            const name1 = document.getElementById('name1').value.trim().toLowerCase();
+            const name2 = document.getElementById('name2').value.trim().toLowerCase();
+
+            if (!name1 || !name2) {
+                alert("Harap masukkan kedua nama!");
+                return;
+            }
+
+            // Tampilkan loading
+            document.getElementById('input-area').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            // Simulasi loading 2 detik
+            setTimeout(() => {
+                const score = getDeterministicScore(name1, name2);
+                showResult(score);
+            }, 2000);
+        }
+
+        // Fungsi algoritma untuk hasil yang konsisten (Deterministic)
+        function getDeterministicScore(n1, n2) {
+            // Gabungkan nama secara alfabetis agar urutan input tidak berpengaruh (A & B sama dengan B & A)
+            const combined = [n1, n2].sort().join("");
+            
+            let hash = 0;
+            for (let i = 0; i < combined.length; i++) {
+                hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+                hash |= 0; // Convert to 32bit integer
+            }
+            
+            // Map hash ke range 40 - 100 (biar hasilnya gak terlalu kecil/sedih)
+            const min = 45;
+            const max = 99;
+            const finalScore = Math.abs(hash % (max - min + 1)) + min;
+            return finalScore;
+        }
+
+        function showResult(score) {
+            document.getElementById('loading').classList.add('hidden');
+            const resultArea = document.getElementById('result-area');
+            resultArea.classList.remove('hidden');
+
+            const percentDisplay = document.getElementById('percent-display');
+            const statusDisplay = document.getElementById('love-status');
+            const messageDisplay = document.getElementById('love-message');
+            const progressCircle = document.getElementById('progress-circle');
+
+            // Animasi angka
+            let current = 0;
+            const interval = setInterval(() => {
+                if (current >= score) {
+                    clearInterval(interval);
+                } else {
+                    current++;
+                    percentDisplay.innerText = current + "%";
+                }
+            }, 20);
+
+            // Progress Bar
+            const offset = 364.4 - (364.4 * score / 100);
+            progressCircle.style.strokeDashoffset = offset;
+
+            // Pesan berdasarkan skor
+            if (score > 90) {
+                statusDisplay.innerText = "Pasangan Surgawi!";
+                messageDisplay.innerText = "Wah, namamu dan dia memiliki getaran yang sangat kuat. Takdir sepertinya sedang tersenyum pada kalian!";
+            } else if (score > 75) {
+                statusDisplay.innerText = "Sangat Cocok!";
+                messageDisplay.innerText = "Chemistry di antara kalian sangat luar biasa. Kalian punya potensi besar untuk masa depan bersama.";
+            } else if (score > 60) {
+                statusDisplay.innerText = "Ada Harapan!";
+                messageDisplay.innerText = "Hubungan yang manis. Dengan sedikit usaha, kalian bisa menjadi pasangan yang membuat semua orang iri.";
+            } else {
+                statusDisplay.innerText = "Teman Tapi Mesra?";
+                messageDisplay.innerText = "Mungkin butuh waktu lebih lama, tapi ingat: cinta sejati tidak hanya ditentukan oleh nama!";
+            }
+        }
+
+        function resetTest() {
+            document.getElementById('name1').value = "";
+            document.getElementById('name2').value = "";
+            document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('input-area').classList.remove('hidden');
+            document.getElementById('progress-circle').style.strokeDashoffset = 364.4;
+        }
+    </script>
+</body>
+</html>
